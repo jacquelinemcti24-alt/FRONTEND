@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MathBoost – Mis Cursos</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/estudiante.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body class="estudiante-body">
+
+  <%- include('partials/sidebar-estudiante', { active: 'trayectoria' }) %>
+
+  <div class="main-content">
+
+ <header class="inner-header">
+  <div style="display:flex; align-items:center; gap:0.75rem;">
+    <button class="hamburger" id="hamburgerBtn">
+      <i class="fas fa-bars"></i>
+    </button>
+    <div class="user-info">
+      <div class="user-avatar">E</div>
+      <span class="user-name">Estudiante</span>
+    </div>
+  </div>
+  <button class="btn-manual">
+    <i class="fas fa-book-open"></i> Manual de usuario
+  </button>
+</header>
+
+    <div class="content-area">
+
+      <div class="page-header">
+        <div>
+          <h1>Mis Cursos</h1>
+          <p>Estudia los temas a tu ritmo y monitorea tu avance</p>
+        </div>
+      </div>
+
+      <!-- MIS CURSOS -->
+      <section class="cursos-seccion">
+        <div class="cursos-seccion-header">
+          <h2 class="cursos-seccion-titulo cursado">Mis Cursos</h2>
+          <span class="cursos-badge cursado" id="badge-mis-cursos">
+            <%= misCursos.length %>
+          </span>
+        </div>
+
+        <div class="trayectoria-grid" id="grid-mis-cursos">
+
+          <% if (misCursos.length === 0) { %>
+            <div class="cursos-empty">
+              Aún no estás inscrito en ningún curso.
+              ¡Explora los disponibles abajo!
+            </div>
+          <% } %>
+
+          <% misCursos.forEach(curso => { %>
+            <a href="/estudiante/tema?tema=<%= curso.id %>"
+               class="tema-card"
+               style="--accent: <%= curso.accent %>">
+              <div class="tema-icon"><%= curso.icon %></div>
+              <div class="tema-name"><%= curso.nombre %></div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: <%= curso.progreso %>%"></div>
+              </div>
+              <div class="tema-progress-label"><%= curso.progreso %>% completado</div>
+              <button class="btn-primary" style="width:100%; margin-top:0.5rem;">
+                <%= curso.progreso > 0 ? 'Continuar' : 'Iniciar' %>
+              </button>
+            </a>
+          <% }) %>
+
+        </div>
+      </section>
+
+      <div class="cursos-divider"></div>
+
+      <!-- CURSOS DISPONIBLES -->
+      <section class="cursos-seccion">
+        <div class="cursos-seccion-header">
+          <h2 class="cursos-seccion-titulo disponible">Cursos Disponibles</h2>
+          <span class="cursos-badge disponible" id="badge-disponibles">
+            <%= cursosDisponibles.length %>
+          </span>
+        </div>
+
+        <div class="trayectoria-grid" id="grid-disponibles">
+
+          <% cursosDisponibles.forEach(curso => { %>
+            <div class="tema-card-disponible"
+                 style="--accent: <%= curso.accent %>"
+                 data-id="<%= curso.id %>"
+                 data-nombre="<%= curso.nombre %>"
+                 data-icon="<%= curso.icon %>"
+                 data-accent="<%= curso.accent %>">
+              <div class="tema-icon"><%= curso.icon %></div>
+              <div class="tema-name disponible"><%= curso.nombre %></div>
+              <div class="tema-sublabel">No iniciado</div>
+              <button class="btn-inscribir" onclick="inscribirse(this)">
+                Inscribirme
+              </button>
+            </div>
+          <% }) %>
+
+        </div>
+
+        <%# Visible solo cuando ya no quedan cursos disponibles (renderizado) %>
+        <div class="cursos-empty" id="empty-disponibles-js"
+             style="display: <%= cursosDisponibles.length === 0 ? 'block' : 'none' %>">
+          🎉 ¡Ya estás inscrito en todos los cursos disponibles!
+        </div>
+
+      </section>
+
+    </div><!-- /content-area -->
+  </div><!-- /main-content -->
+
+  <div id="toast"></div>
+
+<script src="/js/trayectoria-cursos.js"></script>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+
+<script>
+  const hamburger = document.getElementById('hamburgerBtn')
+  const sidebar   = document.querySelector('.sidebar')
+  const overlay   = document.getElementById('sidebarOverlay')
+
+  hamburger.addEventListener('click', () => {
+    sidebar.classList.toggle('open')
+    overlay.classList.toggle('active')
+  })
+
+  overlay.addEventListener('click', () => {
+    sidebar.classList.remove('open')
+    overlay.classList.remove('active')
+  })
+</script>
+</body>
+</html>

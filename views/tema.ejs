@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MathBoost – Tema</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/estudiante.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body class="estudiante-body">
+
+  <%- include('partials/sidebar-estudiante', { active: 'trayectoria' }) %>
+
+  <div class="main-content">
+
+    <header class="inner-header">
+      <div class="user-info">
+        <div class="user-avatar">E</div>
+        <span class="user-name">Estudiante</span>
+      </div>
+      <button class="btn-manual">
+        <i class="fas fa-book-open"></i> Manual de usuario
+      </button>
+    </header>
+
+    <div class="content-area">
+
+      <a href="/estudiante/trayectoria" class="btn-back">
+        <i class="fas fa-arrow-left"></i> Regresar a trayectoria
+      </a>
+
+      <div class="tema-container">
+
+        <!-- Indicador de pasos -->
+        <div class="step-indicator">
+          <div class="step-dot active" id="step1"></div>
+          <div class="step-dot" id="step2"></div>
+          <div class="step-dot" id="step3"></div>
+        </div>
+
+        <!-- ── Paso 1: Pregunta diagnóstico ── -->
+        <div id="vistaPregunta">
+          <div class="ejercicio-card">
+
+            <p style="color:#f59e0b; font-size:0.85rem; font-weight:600; margin-bottom:1rem;">
+              <i class="fas fa-lightbulb"></i> Pregunta diagnóstico
+            </p>
+
+            <div class="ejercicio-pregunta" id="textoPregunta">Cargando...</div>
+
+            <div class="opciones-list" id="listaOpciones">
+              <button class="opcion-btn" data-opcion="a">
+                <span class="opcion-letra">A</span>
+                <span class="opcion-texto">–</span>
+              </button>
+              <button class="opcion-btn" data-opcion="b">
+                <span class="opcion-letra">B</span>
+                <span class="opcion-texto">–</span>
+              </button>
+              <button class="opcion-btn" data-opcion="c">
+                <span class="opcion-letra">C</span>
+                <span class="opcion-texto">–</span>
+              </button>
+            </div>
+
+            <div class="feedback-box" id="feedbackDiagnostico"></div>
+
+            <div id="explicacionDiagnostico" style="
+              display:none;
+              background:rgba(255,255,255,0.04);
+              border:1px solid rgba(251,191,36,0.15);
+              border-radius:10px;
+              padding:1rem 1.2rem;
+              color:#9ca3af;
+              font-size:0.88rem;
+              margin-bottom:1rem;
+              line-height:1.6;
+            ">
+              <strong style="color:#fbbf24;">
+                <i class="fas fa-circle-info"></i> Explicación:
+              </strong>
+              <span id="textoExplicacionDiagnostico"></span>
+            </div>
+
+            <button class="btn-primary" id="btnIrTeoria" style="display:none;">
+              Ver teoría <i class="fas fa-arrow-right"></i>
+            </button>
+
+          </div>
+        </div>
+
+        <!-- ── Paso 2: Teoría ── -->
+        <div id="vistaTeoria" style="display:none;">
+          <div class="teoria-box">
+            <h2 id="tituloTeoria">Jerarquía de Operaciones</h2>
+            <div id="contenidoTeoria"></div>
+          </div>
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <button class="btn-secondary" id="btnVolverPregunta">
+              <i class="fas fa-arrow-left"></i> Volver
+            </button>
+            <button class="btn-primary" id="btnIrEjercicios">
+              Practicar ejercicios <i class="fas fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- ── Paso 3: Ir a ejercicios ── -->
+        <div id="vistaIrEjercicios" style="display:none;">
+          <div class="ejercicio-card" style="text-align:center;">
+            <i class="fas fa-pencil" style="font-size:2.5rem; color:#f59e0b; margin-bottom:1rem;"></i>
+            <h2 style="color:#f1f0f5; margin-bottom:0.5rem;">¡Listo para practicar!</h2>
+            <p style="color:#9ca3af; margin-bottom:1.5rem;">
+              Resolverás 10 ejercicios con retroalimentación en cada uno.
+            </p>
+            <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
+              <button class="btn-secondary" id="btnVolverTeoria">
+                <i class="fas fa-arrow-left"></i> Repasar teoría
+              </button>
+              <a href="/estudiante/ejercicios?tema=<%= tema %>" class="btn-primary">
+                Comenzar <i class="fas fa-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+    const TEMA = '<%= tema %>'
+
+    const contenidos = {
+      jerarquia: {
+        titulo: 'Jerarquía de Operaciones',
+        teoria: `
+          <p>La <strong style="color:#f59e0b;">jerarquía de operaciones</strong> es el conjunto de reglas que indica el orden en que deben resolverse las operaciones matemáticas.</p>
+          <br/>
+          <p><strong style="color:#fbbf24;">Orden de prioridad:</strong></p>
+          <ol style="margin:0.75rem 0 0.75rem 1.5rem; line-height:2;">
+            <li>🔵 <strong>Paréntesis, corchetes y llaves</strong> — se resuelven de adentro hacia afuera</li>
+            <li>🟠 <strong>Potencias y raíces</strong> — se resuelven antes que multiplicar o dividir</li>
+            <li>🟡 <strong>Multiplicación y división</strong> — igual jerarquía, se resuelven de izquierda a derecha</li>
+            <li>⚪ <strong>Suma y resta</strong> — igual jerarquía, se resuelven de izquierda a derecha</li>
+          </ol>
+          <br/>
+          <p><strong style="color:#fbbf24;">Ejemplo:</strong></p>
+          <p style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.2); border-radius:8px; padding:0.75rem 1rem; margin-top:0.5rem; font-family:monospace;">
+            3 + 6 × (5 − 3)<br/>
+            = 3 + 6 × <strong style="color:#f59e0b;">2</strong> &nbsp;&nbsp;← Paréntesis primero<br/>
+            = 3 + <strong style="color:#f59e0b;">12</strong> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← Multiplicación<br/>
+            = <strong style="color:#f59e0b;">15</strong> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← Suma final
+          </p>
+        `
+      },
+      leyes: {
+        titulo: 'Leyes de los Signos',
+        teoria: `
+          <p>Las <strong style="color:#f59e0b;">leyes de los signos</strong> son las reglas que determinan el signo del resultado al multiplicar o dividir números con signos.</p>
+          <br/>
+          <p><strong style="color:#fbbf24;">Reglas principales:</strong></p>
+          <ul style="margin:0.75rem 0 0.75rem 1.5rem; line-height:2;">
+            <li>➕ × ➕ = <strong style="color:#10b981;">Positivo</strong></li>
+            <li>➖ × ➖ = <strong style="color:#10b981;">Positivo</strong></li>
+            <li>➕ × ➖ = <strong style="color:#ef4444;">Negativo</strong></li>
+            <li>➖ × ➕ = <strong style="color:#ef4444;">Negativo</strong></li>
+          </ul>
+          <p style="color:#9ca3af; font-size:0.9rem;">Las mismas reglas aplican para la división.</p>
+          <br/>
+          <p><strong style="color:#fbbf24;">Truco fácil:</strong></p>
+          <p style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.2); border-radius:8px; padding:0.75rem 1rem; margin-top:0.5rem;">
+            🟡 <strong>Signos iguales</strong> → resultado <strong style="color:#10b981;">positivo</strong><br/>
+            🔴 <strong>Signos diferentes</strong> → resultado <strong style="color:#ef4444;">negativo</strong>
+          </p>
+          <br/>
+          <p><strong style="color:#fbbf24;">Múltiples factores negativos:</strong></p>
+          <p style="color:#9ca3af;">Cuenta los factores negativos. Si son <strong style="color:#f1f0f5;">par</strong> → positivo. Si son <strong style="color:#f1f0f5;">impar</strong> → negativo.</p>
+        `
+      },
+      simplificacion: {
+        titulo: 'Simplificación de Términos Semejantes',
+        teoria: `
+          <p>La <strong style="color:#f59e0b;">simplificación de términos semejantes</strong> consiste en sumar o restar términos que tienen la misma parte literal (misma variable y mismo exponente).</p>
+          <br/>
+          <p><strong style="color:#fbbf24;">¿Cuándo son semejantes?</strong></p>
+          <ul style="margin:0.75rem 0 0.75rem 1.5rem; line-height:2;">
+            <li>3x y 5x → ✅ Misma variable, mismo exponente</li>
+            <li>2x² y 4x² → ✅ Misma variable, mismo exponente</li>
+            <li>3x y 3y → ❌ Diferente variable</li>
+            <li>x y x² → ❌ Diferente exponente</li>
+          </ul>
+          <br/>
+          <p><strong style="color:#fbbf24;">¿Cómo se simplifica?</strong></p>
+          <p style="color:#9ca3af;">Solo se operan los <strong style="color:#f1f0f5;">coeficientes</strong> (números), la parte literal se mantiene igual.</p>
+          <br/>
+          <p><strong style="color:#fbbf24;">Ejemplo:</strong></p>
+          <p style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.2); border-radius:8px; padding:0.75rem 1rem; margin-top:0.5rem; font-family:monospace;">
+            3x + 2y + 4x<br/>
+            = <strong style="color:#f59e0b;">(3+4)</strong>x + 2y &nbsp;← Agrupar x<br/>
+            = <strong style="color:#f59e0b;">7x</strong> + 2y &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← Resultado
+          </p>
+        `
+      },
+      despejes: {
+        titulo: 'Despejes de 1er Grado',
+        teoria: `
+          <p>Un <strong style="color:#f59e0b;">despeje</strong> consiste en encontrar el valor de la incógnita (x) dejándola sola en un lado de la ecuación.</p>
+          <br/>
+          <p><strong style="color:#fbbf24;">Regla principal:</strong></p>
+          <p style="color:#9ca3af;">Lo que está de un lado pasa al otro lado con la operación <strong style="color:#f1f0f5;">contraria</strong>.</p>
+          <br/>
+          <ul style="margin:0.75rem 0 0.75rem 1.5rem; line-height:2;">
+            <li>Suma → pasa <strong style="color:#f1f0f5;">restando</strong></li>
+            <li>Resta → pasa <strong style="color:#f1f0f5;">sumando</strong></li>
+            <li>Multiplicación → pasa <strong style="color:#f1f0f5;">dividiendo</strong></li>
+            <li>División → pasa <strong style="color:#f1f0f5;">multiplicando</strong></li>
+          </ul>
+          <br/>
+          <p><strong style="color:#fbbf24;">Ejemplo:</strong></p>
+          <p style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.2); border-radius:8px; padding:0.75rem 1rem; margin-top:0.5rem; font-family:monospace;">
+            2x + 4 = 10<br/>
+            2x = 10 − <strong style="color:#f59e0b;">4</strong> &nbsp;&nbsp;← el 4 pasa restando<br/>
+            2x = 6<br/>
+            x = 6 ÷ <strong style="color:#f59e0b;">2</strong> &nbsp;&nbsp;&nbsp;← el 2 pasa dividiendo<br/>
+            x = <strong style="color:#f59e0b;">3</strong>
+          </p>
+        `
+      },
+      exponentes: {
+        titulo: 'Leyes de los Exponentes',
+        teoria: `
+          <p>Las <strong style="color:#f59e0b;">leyes de los exponentes</strong> son reglas para operar potencias con la misma base.</p>
+          <br/>
+          <p><strong style="color:#fbbf24;">Leyes principales:</strong></p>
+          <ul style="margin:0.75rem 0 0.75rem 1.5rem; line-height:2.2;">
+            <li>✖️ <strong>Multiplicación:</strong> aᵐ · aⁿ = aᵐ⁺ⁿ (sumar exponentes)</li>
+            <li>➗ <strong>División:</strong> aᵐ / aⁿ = aᵐ⁻ⁿ (restar exponentes)</li>
+            <li>🔺 <strong>Potencia de potencia:</strong> (aᵐ)ⁿ = aᵐⁿ (multiplicar exponentes)</li>
+            <li>0️⃣ <strong>Exponente cero:</strong> a⁰ = 1 (cualquier base ≠ 0)</li>
+            <li>➖ <strong>Exponente negativo:</strong> a⁻ⁿ = 1/aⁿ</li>
+          </ul>
+          <br/>
+          <p><strong style="color:#fbbf24;">Ejemplo:</strong></p>
+          <p style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.2); border-radius:8px; padding:0.75rem 1rem; margin-top:0.5rem; font-family:monospace;">
+            (x³)⁴ · x²<br/>
+            = x<strong style="color:#f59e0b;">¹²</strong> · x² &nbsp;&nbsp;← potencia de potencia: 3×4=12<br/>
+            = x<strong style="color:#f59e0b;">¹⁴</strong> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← multiplicación: 12+2=14
+          </p>
+        `
+      },
+      productos: {
+        titulo: 'Productos Notables',
+        teoria: `
+          <p>Los <strong style="color:#f59e0b;">productos notables</strong> son multiplicaciones de binomios que tienen resultados conocidos y se pueden resolver sin desarrollar todo.</p>
+          <br/>
+          <p><strong style="color:#fbbf24;">Los 3 más importantes:</strong></p>
+          <ul style="margin:0.75rem 0 0.75rem 1.5rem; line-height:2.2;">
+            <li>🟡 <strong>Binomio al cuadrado:</strong> (a + b)² = a² + 2ab + b²</li>
+            <li>🔴 <strong>Binomio al cuadrado:</strong> (a − b)² = a² − 2ab + b²</li>
+            <li>🔵 <strong>Binomios conjugados:</strong> (a + b)(a − b) = a² − b²</li>
+          </ul>
+          <br/>
+          <p><strong style="color:#fbbf24;">Ejemplo:</strong></p>
+          <p style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.2); border-radius:8px; padding:0.75rem 1rem; margin-top:0.5rem; font-family:monospace;">
+            (x + 3)²<br/>
+            = x² + 2(<strong style="color:#f59e0b;">x</strong>)(<strong style="color:#f59e0b;">3</strong>) + 3²<br/>
+            = x² + <strong style="color:#f59e0b;">6x</strong> + 9
+          </p>
+        `
+      },
+      factorizacion: {
+        titulo: 'Factorización',
+        teoria: `
+          <p>La <strong style="color:#f59e0b;">factorización</strong> es el proceso inverso a los productos notables: descomponer una expresión en factores que multiplicados la reproducen.</p>
+          <br/>
+          <p><strong style="color:#fbbf24;">Tipos principales:</strong></p>
+          <ul style="margin:0.75rem 0 0.75rem 1.5rem; line-height:2.2;">
+            <li>🔵 <strong>Factor común:</strong> ax + ay = a(x + y)</li>
+            <li>🟡 <strong>Diferencia de cuadrados:</strong> a² − b² = (a+b)(a−b)</li>
+            <li>🔴 <strong>Trinomio cuadrado perfecto:</strong> a² ± 2ab + b² = (a ± b)²</li>
+            <li>⚪ <strong>Trinomio general:</strong> x² + bx + c = (x + p)(x + q)</li>
+          </ul>
+          <br/>
+          <p><strong style="color:#fbbf24;">Ejemplo:</strong></p>
+          <p style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.2); border-radius:8px; padding:0.75rem 1rem; margin-top:0.5rem; font-family:monospace;">
+            x² + 5x + 6<br/>
+            Buscar: p × q = <strong style="color:#f59e0b;">6</strong> y p + q = <strong style="color:#f59e0b;">5</strong><br/>
+            p = 3, q = 2 ✅<br/>
+            = <strong style="color:#f59e0b;">(x + 3)(x + 2)</strong>
+          </p>
+        `
+      },
+      trigonometria: {
+        titulo: 'Trigonometría',
+        teoria: `
+          <p>La <strong style="color:#f59e0b;">Trigonometría</strong> es la rama de las matemáticas que estudia las relaciones entre los lados y ángulos de los triángulos.</p>
+          <br/>
+          <p><strong style="color:#fbbf24;">Funciones trigonométricas principales:</strong></p>
+          <ul style="margin:0.75rem 0 0.75rem 1.5rem; line-height:2;">
+            <li>seno (sin)</li>
+            <li>coseno (cos)</li>
+            <li>tangente (tan)</li>
+          </ul>
+          <br/>
+          <p><strong style="color:#fbbf24;">Relaciones fundamentales:</strong></p>
+          <p style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.2); border-radius:8px; padding:0.75rem 1rem; margin-top:0.5rem;">
+            En un triángulo rectángulo:<br/>
+            sin(θ) = cateto opuesto / hipotenusa<br/>
+            cos(θ) = cateto adyacente / hipotenusa<br/>
+            tan(θ) = cateto opuesto / cateto adyacente 
+          </p>
+
+        `
+      }
+    }
+
+    let ejercicioDiagnostico = null
+
+    function randomizarOpciones(ej) {
+      const opciones = [
+        { letra: 'a', texto: ej.opciones.a },
+        { letra: 'b', texto: ej.opciones.b },
+        { letra: 'c', texto: ej.opciones.c },
+      ]
+      for (let i = opciones.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [opciones[i], opciones[j]] = [opciones[j], opciones[i]]
+      }
+      const nuevasOpciones = {}
+      const letras = ['a', 'b', 'c']
+      let nuevaCorrecta = ''
+      opciones.forEach((op, i) => {
+        nuevasOpciones[letras[i]] = op.texto
+        if (op.letra === ej.correcta) nuevaCorrecta = letras[i]
+      })
+      return { ...ej, opciones: nuevasOpciones, correcta: nuevaCorrecta }
+    }
+
+    async function cargarDiagnostico() {
+      try {
+        const res  = await fetch(`/api/ejercicios/${TEMA}`)
+        const data = await res.json()
+        ejercicioDiagnostico = randomizarOpciones(data[0])
+        document.getElementById('textoPregunta').textContent = ejercicioDiagnostico.pregunta
+        const letras = ['a', 'b', 'c']
+        document.querySelectorAll('.opcion-btn').forEach((btn, i) => {
+          const letra = letras[i]
+          btn.dataset.opcion = letra
+          btn.querySelector('.opcion-letra').textContent = letra.toUpperCase()
+          btn.querySelector('.opcion-texto').textContent = ejercicioDiagnostico.opciones[letra]
+        })
+      } catch (err) {
+        document.getElementById('textoPregunta').textContent = 'Error al cargar la pregunta.'
+        console.error(err)
+      }
+    }
+
+    document.querySelectorAll('.opcion-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.classList.contains('disabled')) return
+        document.querySelectorAll('.opcion-btn').forEach(b => b.classList.add('disabled'))
+        const opcion   = btn.dataset.opcion
+        const correcta = ejercicioDiagnostico.correcta
+        const feedback = document.getElementById('feedbackDiagnostico')
+        if (opcion === correcta) {
+          feedback.className = 'feedback-box correct'
+          feedback.innerHTML = '<i class="fas fa-circle-check"></i> ¡Correcto!'
+          btn.classList.add('correct')
+        } else {
+          feedback.className = 'feedback-box wrong'
+          feedback.innerHTML = '<i class="fas fa-circle-xmark"></i> Incorrecto.'
+          btn.classList.add('wrong')
+          document.querySelectorAll('.opcion-btn').forEach(b => {
+            if (b.dataset.opcion === correcta) b.classList.add('correct')
+          })
+        }
+        const expBox = document.getElementById('explicacionDiagnostico')
+        expBox.style.display = 'block'
+        document.getElementById('textoExplicacionDiagnostico').innerHTML =
+          ejercicioDiagnostico.explicacion.replace(/\n/g, '<br/>')
+        document.getElementById('btnIrTeoria').style.display = 'inline-flex'
+      })
+    })
+
+    function setStep(paso) {
+      document.querySelectorAll('.step-dot').forEach((d, i) => {
+        d.classList.remove('active', 'done')
+        if (i < paso)        d.classList.add('done')
+        else if (i === paso) d.classList.add('active')
+      })
+    }
+
+    const mostrar = id => document.getElementById(id).style.display = 'block'
+    const ocultar = id => document.getElementById(id).style.display = 'none'
+
+    document.getElementById('btnIrTeoria').addEventListener('click', () => {
+      ocultar('vistaPregunta')
+      mostrar('vistaTeoria')
+      setStep(1)
+      const c = contenidos[TEMA]
+      if (c) {
+        document.getElementById('tituloTeoria').textContent  = c.titulo
+        document.getElementById('contenidoTeoria').innerHTML = c.teoria
+      }
+    })
+
+    document.getElementById('btnVolverPregunta').addEventListener('click', () => {
+      ocultar('vistaTeoria')
+      mostrar('vistaPregunta')
+      setStep(0)
+    })
+
+    document.getElementById('btnIrEjercicios').addEventListener('click', () => {
+      ocultar('vistaTeoria')
+      mostrar('vistaIrEjercicios')
+      setStep(2)
+    })
+
+    document.getElementById('btnVolverTeoria').addEventListener('click', () => {
+      ocultar('vistaIrEjercicios')
+      mostrar('vistaTeoria')
+      setStep(1)
+    })
+
+    document.getElementById('logoutBtn').addEventListener('click', e => {
+      e.preventDefault()
+      window.location.href = '/login'
+    })
+
+    cargarDiagnostico()
+  </script>
+
+</body>
+</html>

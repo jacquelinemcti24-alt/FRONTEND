@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MathBoost – Perfil Admin</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body class="admin-body">
+
+  <%- include('partials/sidebar-admin', { active: 'perfil' }) %>
+
+  <div class="main-content">
+<header class="inner-header">
+  <div style="display:flex; align-items:center; gap:0.75rem;">
+    <button class="hamburger" id="hamburgerBtn">
+      <i class="fas fa-bars"></i>
+    </button>
+    <div class="user-info">
+      <div class="user-avatar">A</div>
+      <span class="user-name">Admin</span>
+    </div>
+  </div>
+  <button class="btn-manual">
+    <i class="fas fa-book-open"></i> Manual de usuario
+  </button>
+</header>
+    <!-- Encabezado -->
+    <div class="page-header">
+      <div>
+        <h1>Mi Perfil</h1>
+        <p>Consulta y edita tus datos de administrador</p>
+      </div>
+    </div>
+
+    <!-- Botón regresar -->
+    <a href="/admin/dashboard" class="btn-back">
+      <i class="fas fa-arrow-left"></i> Regresar al panel
+    </a>
+
+    <!-- Card perfil -->
+    <div class="profile-card">
+
+      <!-- Avatar -->
+      <div class="profile-avatar">A</div>
+      <div class="profile-name" id="displayNombre">–</div>
+      <div class="profile-role">
+        <i class="fas fa-shield-halved"></i> Administrador del sistema
+      </div>
+
+      <!-- Campos -->
+      <div class="profile-field">
+        <label>Nombre completo</label>
+        <input type="text" id="perfNombre" placeholder="–" disabled />
+      </div>
+      <div class="profile-field">
+        <label>Correo electrónico</label>
+        <input type="email" id="perfCorreo" placeholder="–" disabled />
+      </div>
+      <div class="profile-field">
+        <label>Teléfono</label>
+        <input type="tel" id="perfTelefono" placeholder="–" disabled />
+      </div>
+      <div class="profile-field">
+        <label>Nueva contraseña</label>
+        <input type="password" id="perfPassword" placeholder="Dejar vacío para no cambiar" disabled />
+      </div>
+
+      <!-- Acciones -->
+      <div style="display:flex; gap:0.75rem; margin-top:1.5rem; flex-wrap:wrap;">
+        <button class="btn-primary" id="btnEditar">
+          <i class="fas fa-pen"></i> Editar perfil
+        </button>
+        <button class="btn-secondary" id="btnCancelar" style="display:none;">
+          <i class="fas fa-xmark"></i> Cancelar
+        </button>
+        <button class="btn-primary" id="btnGuardar" style="display:none;">
+          <i class="fas fa-check"></i> Guardar cambios
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    const campos = ['perfNombre', 'perfCorreo', 'perfTelefono', 'perfPassword']
+    const btnEditar   = document.getElementById('btnEditar')
+    const btnCancelar = document.getElementById('btnCancelar')
+    const btnGuardar  = document.getElementById('btnGuardar')
+
+    btnEditar.addEventListener('click', () => {
+      campos.forEach(id => document.getElementById(id).disabled = false)
+      btnEditar.style.display   = 'none'
+      btnCancelar.style.display = 'inline-flex'
+      btnGuardar.style.display  = 'inline-flex'
+    })
+
+    btnCancelar.addEventListener('click', () => {
+      campos.forEach(id => document.getElementById(id).disabled = true)
+      btnEditar.style.display   = 'inline-flex'
+      btnCancelar.style.display = 'none'
+      btnGuardar.style.display  = 'none'
+    })
+
+    btnGuardar.addEventListener('click', () => {
+      // Aquí irá la llamada al API
+      campos.forEach(id => document.getElementById(id).disabled = true)
+      btnEditar.style.display   = 'inline-flex'
+      btnCancelar.style.display = 'none'
+      btnGuardar.style.display  = 'none'
+    })
+  </script>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script>
+  const hamburger = document.getElementById('hamburgerBtn')
+  const sidebar   = document.querySelector('.sidebar')
+  const overlay   = document.getElementById('sidebarOverlay')
+
+  hamburger.addEventListener('click', () => {
+    sidebar.classList.toggle('open')
+    overlay.classList.toggle('active')
+  })
+
+  overlay.addEventListener('click', () => {
+    sidebar.classList.remove('open')
+    overlay.classList.remove('active')
+  })
+
+  document.getElementById('logoutBtn').addEventListener('click', e => {
+    e.preventDefault()
+    window.location.href = '/login'
+  })
+</script>
+</body>
+</html>
